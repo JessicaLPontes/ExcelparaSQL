@@ -105,6 +105,12 @@ function setupDropzone(zoneId, mode) {
 document.addEventListener('DOMContentLoaded', function () {
     setupDropzone('insert-drop', 'INSERT');
     setupDropzone('update-drop', 'UPDATE');
+
+    // Clique para escolher: liga os campos de arquivo aos manipuladores
+    const insertInput = document.getElementById('insert-input');
+    const updateInput = document.getElementById('update-input');
+    if (insertInput) insertInput.addEventListener('change', handleInsertFiles);
+    if (updateInput) updateInput.addEventListener('change', handleUpdateFiles);
 });
 
 // ---------------------------------------------------------------------------
