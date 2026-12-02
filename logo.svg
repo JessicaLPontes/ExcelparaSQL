@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" role="img" aria-label="Excel para SQL">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#10b981"/>
+      <stop offset="1" stop-color="#2563eb"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Fundo -->
+  <rect x="4" y="4" width="88" height="88" rx="22" fill="url(#bg)"/>
+
+  <!-- Planilha -->
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <rect x="13" y="30" width="27" height="36" rx="4"/>
+    <path d="M13 42H40M13 54H40M26.5 42V66"/>
+  </g>
+  <rect x="14.5" y="31.5" width="24" height="9" rx="2.5" fill="#fff" opacity=".35"/>
+
+  <!-- Seta -->
+  <g fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M45 48H57"/>
+    <path d="M52.5 42.5L58 48L52.5 53.5"/>
+  </g>
+
+  <!-- Banco de dados -->
+  <g fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M62 34V62C62 65.5 67 68 73 68S84 65.5 84 62V34"/>
+    <path d="M62 48C62 51.5 67 54 73 54S84 51.5 84 48"/>
+    <ellipse cx="73" cy="34" rx="11" ry="4.5" fill="#fff" fill-opacity=".35"/>
+  </g>
+</svg>

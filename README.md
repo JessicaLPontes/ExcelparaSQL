@@ -5,9 +5,9 @@ Converte planilhas Excel (`.xlsx` / `.xls`) em comandos SQL `INSERT` ou `UPDATE`
 ## Como usar
 
 1. Abra o `index.html` no navegador (ou publique o repositório com GitHub Pages).
-2. Clique em **Carregar para INSERT** ou **Carregar para UPDATE** e escolha um ou mais arquivos.
-3. Para cada aba de cada planilha, aparece um link para baixar o arquivo `.sql` gerado.
-4. **Limpar Dados** remove os resultados da tela.
+2. No cartão **INSERT** ou **UPDATE**, arraste uma ou mais planilhas para a área pontilhada, ou clique nela para escolher os arquivos.
+3. Para cada aba de cada planilha, aparece dentro do próprio cartão uma linha com o nome do arquivo `.sql` e o botão **Baixar**.
+4. **Limpar dados** remove os resultados da tela.
 
 ## Formato da planilha
 
@@ -48,6 +48,7 @@ UPDATE clientes SET Nome_Completo = 'Ana', cidade = NULL WHERE id = '2';
 - UPDATE sem coluna de valor (só a chave): mostra erro.
 - UPDATE com chave vazia em alguma linha: a linha é ignorada e o aviso informa o número dela na planilha. As demais linhas continuam sendo geradas.
 - Um problema em uma aba não impede o processamento das outras.
+- Arquivos que não sejam `.xlsx` ou `.xls` são ignorados com um aviso.
 
 ## Configurações (topo do `script.js`)
 
