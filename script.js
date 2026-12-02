@@ -12,8 +12,10 @@ const QUOTE_ALL_VALUES = true;
 // false -> mantém os valores exatamente como estão na planilha.
 const REMOVE_ACCENTS = true;
 
-// Posição (0 = primeira coluna) da coluna usada na cláusula WHERE do UPDATE.
-const KEY_COLUMN_INDEX = 0;
+// Quantas colunas, contadas a partir da primeira, formam a chave do UPDATE
+// (WHERE col1 = ... AND col2 = ...). As demais colunas entram no SET.
+// Com 2: primeira e segunda colunas são a chave. Com 1: só a primeira.
+const UPDATE_KEY_COLUMNS = 2;
 
 // ---------------------------------------------------------------------------
 // Tema e limpeza (interface)
@@ -331,11 +333,11 @@ function convertSheet(rows, tableName, mode) {
     }
 
     if (mode === 'UPDATE') {
-        if (columns.length < 2) {
-            throw new Error('para UPDATE são necessárias pelo menos 2 colunas (chave + valor a atualizar).');
-        }
-        if (KEY_COLUMN_INDEX >= columns.length) {
-            throw new Error('KEY_COLUMN_INDEX está fora do intervalo de colunas.');
+        if (columns.length <= UPDATE_KEY_COLUMNS) {
+            throw new Error(
+                `para UPDATE são necessárias pelo menos ${UPDATE_KEY_COLUMNS + 1} colunas ` +
+                `(${UPDATE_KEY_COLUMNS} de chave + ao menos 1 valor a atualizar).`
+            );
         }
     }
 
@@ -350,11 +352,18 @@ function convertSheet(rows, tableName, mode) {
         if (mode === 'INSERT') {
             commands.push(generateInsertSQL(tableName, columns, values));
         } else {
-            const keyValue = values[KEY_COLUMN_INDEX];
-            if (keyValue === undefined || keyValue === null || String(keyValue).trim() === '') {
+            const emptyKeys = [];
+            for (let k = 0; k < UPDATE_KEY_COLUMNS; k++) {
+                const keyValue = values[k];
+                if (keyValue === undefined || keyValue === null || String(keyValue).trim() === '') {
+                    emptyKeys.push(`"${columns[k]}"`);
+                }
+            }
+
+            if (emptyKeys.length > 0) {
                 skipped.push({
                     line,
-                    reason: `coluna-chave "${columns[KEY_COLUMN_INDEX]}" vazia`
+                    reason: `coluna(s)-chave vazia(s): ${emptyKeys.join(', ')}`
                 });
                 continue;
             }
@@ -371,14 +380,15 @@ function generateInsertSQL(tableName, columns, values) {
 }
 
 function generateUpdateSQL(tableName, columns, values) {
-    const keyIdx = KEY_COLUMN_INDEX;
-
     const setClauses = columns
-        .map((column, i) => (i === keyIdx ? null : `${column} = ${formatValue(values[i])}`))
-        .filter(Boolean)
+        .slice(UPDATE_KEY_COLUMNS)
+        .map((column, i) => `${column} = ${formatValue(values[UPDATE_KEY_COLUMNS + i])}`)
         .join(', ');
 
-    const whereClause = `${columns[keyIdx]} = ${formatValue(values[keyIdx])}`;
+    const whereClause = columns
+        .slice(0, UPDATE_KEY_COLUMNS)
+        .map((column, i) => `${column} = ${formatValue(values[i])}`)
+        .join(' AND ');
 
     return `UPDATE ${tableName} SET ${setClauses} WHERE ${whereClause};`;
 }

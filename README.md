@@ -14,7 +14,7 @@ Converte planilhas Excel (`.xlsx` / `.xls`) em comandos SQL `INSERT` ou `UPDATE`
 - A **primeira linha** é o cabeçalho e define os nomes das colunas.
 - Cada **aba** vira uma tabela (o nome da aba é o nome da tabela).
 - Linhas totalmente vazias são ignoradas; células vazias viram `NULL`.
-- No **UPDATE**, a **primeira coluna** é a chave do `WHERE` e as demais entram no `SET`.
+- No **UPDATE**, a **primeira e a segunda colunas** formam a chave (`WHERE coluna1 = ... AND coluna2 = ...`) e as demais entram no `SET`. Por isso a planilha precisa ter pelo menos 3 colunas.
 
 Nomes de abas e de colunas são ajustados para identificadores seguros: sem acentos, e espaços ou símbolos viram `_` (`Nome Completo` → `Nome_Completo`). Palavras reservadas do banco (como `order` ou `group`) não são tratadas, então renomeie essas colunas na planilha.
 
@@ -22,31 +22,31 @@ Nomes de abas e de colunas são ajustados para identificadores seguros: sem acen
 
 Aba `clientes`:
 
-| id | Nome Completo | cidade |
-|----|---------------|--------|
-| 1  |               | Recife |
-| 2  | Ana           |        |
+| empresa | matricula | Nome Completo | cidade |
+|---------|-----------|---------------|--------|
+| 10      | 001       |               | Recife |
+| 10      | 002       | Ana           |        |
 
 INSERT gerado:
 
 ```sql
-INSERT INTO clientes (id, Nome_Completo, cidade) VALUES ('1', NULL, 'Recife');
-INSERT INTO clientes (id, Nome_Completo, cidade) VALUES ('2', 'Ana', NULL);
+INSERT INTO clientes (empresa, matricula, Nome_Completo, cidade) VALUES ('10', '001', NULL, 'Recife');
+INSERT INTO clientes (empresa, matricula, Nome_Completo, cidade) VALUES ('10', '002', 'Ana', NULL);
 ```
 
 UPDATE gerado:
 
 ```sql
-UPDATE clientes SET Nome_Completo = NULL, cidade = 'Recife' WHERE id = '1';
-UPDATE clientes SET Nome_Completo = 'Ana', cidade = NULL WHERE id = '2';
+UPDATE clientes SET Nome_Completo = NULL, cidade = 'Recife' WHERE empresa = '10' AND matricula = '001';
+UPDATE clientes SET Nome_Completo = 'Ana', cidade = NULL WHERE empresa = '10' AND matricula = '002';
 ```
 
 ## Validações e avisos
 
 - Planilha vazia ou só com cabeçalho: mostra erro indicando arquivo e aba.
 - Cabeçalhos repetidos (ignorando maiúsculas/minúsculas): mostra erro.
-- UPDATE sem coluna de valor (só a chave): mostra erro.
-- UPDATE com chave vazia em alguma linha: a linha é ignorada e o aviso informa o número dela na planilha. As demais linhas continuam sendo geradas.
+- UPDATE com menos de 3 colunas (sem coluna de valor para atualizar): mostra erro.
+- UPDATE com alguma das duas colunas-chave vazia em uma linha: a linha é ignorada, e o aviso informa o número dela na planilha e qual chave estava vazia. As demais linhas continuam sendo geradas.
 - Um problema em uma aba não impede o processamento das outras.
 - Arquivos que não sejam `.xlsx` ou `.xls` são ignorados com um aviso.
 
@@ -56,7 +56,7 @@ UPDATE clientes SET Nome_Completo = 'Ana', cidade = NULL WHERE id = '2';
 |-----------|--------|-----------|
 | `QUOTE_ALL_VALUES` | `true` | `true`: todos os valores entre aspas (preserva zeros à esquerda, como CPF e CEP). `false`: números sem zero à esquerda ficam sem aspas. |
 | `REMOVE_ACCENTS` | `true` | `true`: remove acentos e cedilha dos valores no SQL (`café` → `cafe`). `false`: mantém o texto como está na planilha. |
-| `KEY_COLUMN_INDEX` | `0` | Posição da coluna-chave do UPDATE (0 = primeira coluna). |
+| `UPDATE_KEY_COLUMNS` | `2` | Quantas colunas, a partir da primeira, formam a chave do UPDATE (ligadas por `AND`). Use `1` para voltar a usar só a primeira coluna. |
 
 ## Limitações conhecidas
 
