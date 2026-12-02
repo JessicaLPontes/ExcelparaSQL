@@ -55,6 +55,7 @@ UPDATE clientes SET Nome_Completo = 'Ana', cidade = NULL WHERE id = '2';
 | Constante | Padrão | O que faz |
 |-----------|--------|-----------|
 | `QUOTE_ALL_VALUES` | `true` | `true`: todos os valores entre aspas (preserva zeros à esquerda, como CPF e CEP). `false`: números sem zero à esquerda ficam sem aspas. |
+| `REMOVE_ACCENTS` | `true` | `true`: remove acentos e cedilha dos valores no SQL (`café` → `cafe`). `false`: mantém o texto como está na planilha. |
 | `KEY_COLUMN_INDEX` | `0` | Posição da coluna-chave do UPDATE (0 = primeira coluna). |
 
 ## Limitações conhecidas

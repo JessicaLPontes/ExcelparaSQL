@@ -7,6 +7,11 @@
 // false -> valores que parecem número (sem zero à esquerda) entram sem aspas.
 const QUOTE_ALL_VALUES = true;
 
+// true  -> remove acentos e cedilha dos valores no SQL (café -> cafe,
+//          ação -> acao). Nomes de tabela e coluna sempre saem sem acento.
+// false -> mantém os valores exatamente como estão na planilha.
+const REMOVE_ACCENTS = true;
+
 // Posição (0 = primeira coluna) da coluna usada na cláusula WHERE do UPDATE.
 const KEY_COLUMN_INDEX = 0;
 
@@ -378,6 +383,12 @@ function generateUpdateSQL(tableName, columns, values) {
     return `UPDATE ${tableName} SET ${setClauses} WHERE ${whereClause};`;
 }
 
+// Decompõe cada letra acentuada (é -> e + ´) e descarta as marcas de acento.
+// Mantém o resto do texto igual (maiúsculas, números, símbolos).
+function removeAccents(text) {
+    return text.normalize('NFD').replace(/[̀-ͯ]/g, '').normalize('NFC');
+}
+
 // Vazio vira NULL; texto tem aspas simples duplicadas. Com QUOTE_ALL_VALUES =
 // false, números "puros" (sem zero à esquerda) ficam sem aspas.
 function formatValue(value) {
@@ -385,7 +396,11 @@ function formatValue(value) {
         return 'NULL';
     }
 
-    const text = String(value).trim();
+    let text = String(value).trim();
+
+    if (REMOVE_ACCENTS) {
+        text = removeAccents(text);
+    }
 
     if (!QUOTE_ALL_VALUES && /^-?(0|[1-9][0-9]*)(\.[0-9]+)?$/.test(text)) {
         return text;
