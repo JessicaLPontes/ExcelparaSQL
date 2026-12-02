@@ -10,10 +10,17 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <!-- FontAwesome -->
 </head>
 <body>
-    <!-- Botão de alternar tema -->
-    <button id="theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" title="Alternar tema">
-        <i class="fas fa-moon"></i>
-    </button>
+    <!-- Barra flutuante: crédito + alternar tema -->
+    <div class="floating-bar">
+        <a class="credit" href="https://github.com/JessicaLPontes" target="_blank" rel="noopener" title="Ver perfil no GitHub">
+            <i class="fab fa-github" aria-hidden="true"></i>
+            <span><span class="credit-label">Desenvolvido por </span><strong>Jessica Pontes</strong></span>
+        </a>
+        <span class="bar-divider" aria-hidden="true"></span>
+        <button id="theme-toggle" onclick="toggleTheme()" aria-label="Alternar tema claro/escuro" title="Alternar tema">
+            <i class="fas fa-moon"></i>
+        </button>
+    </div>
 
     <main class="page">
         <!-- Cabeçalho -->
@@ -71,11 +78,6 @@
             </button>
         </div>
     </main>
-
-    <!-- Rodapé -->
-    <footer class="footer">
-        <p>Desenvolvido por <a href="https://github.com/JessicaLPontes" target="_blank" rel="noopener">Jessica Pontes</a></p>
-    </footer>
 
     <!-- Cloud -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.4/xlsx.full.min.js"></script>

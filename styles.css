@@ -78,34 +78,84 @@ body {
 }
 
 /* ==========================================================================
-   Botão de tema
+   Barra flutuante (crédito + botão de tema)
    ========================================================================== */
-#theme-toggle {
-    position: absolute;
+.floating-bar {
+    position: fixed;
     top: 16px;
     right: 16px;
-    width: 42px;
-    height: 42px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 4px 4px 14px;
+    background-color: color-mix(in srgb, var(--surface) 82%, transparent);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    box-shadow: var(--shadow);
+    -webkit-backdrop-filter: blur(10px);
+    backdrop-filter: blur(10px);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.credit {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    font-size: 14px;
+    color: var(--muted);
+    text-decoration: none;
+    border-radius: 999px;
+    white-space: nowrap;
+    transition: color 0.2s ease;
+}
+
+.credit i {
+    font-size: 16px;
+}
+
+.credit strong {
+    color: var(--text);
+    font-weight: 600;
+}
+
+.credit:hover,
+.credit:hover strong {
+    color: var(--accent);
+}
+
+.bar-divider {
+    width: 1px;
+    height: 22px;
+    margin: 0 2px;
+    background-color: var(--border);
+}
+
+#theme-toggle {
+    width: 38px;
+    height: 38px;
     display: grid;
     place-items: center;
-    font-size: 18px;
+    padding: 0;
+    font-size: 17px;
     color: var(--text);
-    background-color: var(--surface);
-    border: 1px solid var(--border);
+    background-color: transparent;
+    border: none;
     border-radius: 50%;
     cursor: pointer;
-    transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
+    transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 #theme-toggle:hover {
-    transform: scale(1.06);
-    border-color: var(--accent);
+    color: var(--accent);
+    background-color: var(--accent-soft);
 }
 
 #theme-toggle:focus-visible,
 #clear-button:focus-visible,
 .result-file:focus-visible,
-.footer a:focus-visible,
+.credit:focus-visible,
 .card input:focus-visible + .dropzone {
     outline: 3px solid var(--accent);
     outline-offset: 2px;
@@ -119,7 +169,7 @@ body {
     width: 100%;
     max-width: 960px;
     margin: 0 auto;
-    padding: 48px 20px 32px;
+    padding: 48px 20px 56px;
 }
 
 /* Cabeçalho */
@@ -352,46 +402,28 @@ h1 {
 }
 
 /* ==========================================================================
-   Rodapé
-   ========================================================================== */
-.footer {
-    padding: 16px 20px;
-    text-align: center;
-    font-size: 14px;
-    color: var(--muted);
-    background-color: var(--surface);
-    border-top: 1px solid var(--border);
-    transition: background-color 0.3s ease, color 0.3s ease;
-}
-
-.footer p {
-    margin: 0;
-}
-
-.footer a {
-    color: var(--accent);
-    font-weight: 600;
-    text-decoration: none;
-}
-
-.footer a:hover {
-    text-decoration: underline;
-}
-
-/* ==========================================================================
    Responsivo e acessibilidade
    ========================================================================== */
-@media (max-width: 720px) {
+/* Abaixo de ~800px a barra flutuante chegaria ao logo: abre espaço no topo */
+@media (max-width: 800px) {
     .page {
         padding-top: 72px;
     }
+}
 
+@media (max-width: 720px) {
     .cards {
         grid-template-columns: 1fr;
     }
 
     .card-head {
         min-height: 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .credit-label {
+        display: none;
     }
 }
 
