@@ -1,231 +1,397 @@
-/* Corpo da página */
+/* ==========================================================================
+   Tema (variáveis). O script alterna a classe "dark-mode" no <body>.
+   ========================================================================== */
 body {
-    font-family: Andale Mono, monospace;
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #1e293b;
+    --muted: #64748b;
+    --accent: #2563eb;
+    --accent-hover: #1d4ed8;
+    --accent-soft: #eaf1ff;
+    --on-accent: #ffffff;
+    --shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px rgba(15, 23, 42, 0.06);
+
+    --processing-fg: #1d4ed8;
+    --processing-bg: #e7f0ff;
+    --error-fg: #842029;
+    --error-bg: #f8d7da;
+    --warning-fg: #664d03;
+    --warning-bg: #fff3cd;
+
+    --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+}
+
+body.dark-mode {
+    --bg: #0f172a;
+    --surface: #1e293b;
+    --border: #334155;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --accent: #60a5fa;
+    --accent-hover: #93c5fd;
+    --accent-soft: #1e3a5f;
+    --on-accent: #0b1220;
+    --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 24px rgba(0, 0, 0, 0.35);
+
+    --processing-fg: #a5d0ff;
+    --processing-bg: #1d3557;
+    --error-fg: #f5c2c7;
+    --error-bg: #58151c;
+    --warning-fg: #ffe69c;
+    --warning-bg: #4d3b02;
+}
+
+/* ==========================================================================
+   Base
+   ========================================================================== */
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+body {
     margin: 0;
-    padding: 0;
-    background-color: #ffffff;
-    color: #333333;
+    min-height: 100vh;
     display: flex;
     flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
-    min-height: 100vh;
+    font-family: var(--font-ui);
+    line-height: 1.5;
+    background-color: var(--bg);
+    color: var(--text);
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Modo escuro */
-body.dark-mode {
-    background-color: #1e1e1e;
-    color: #e4e4e4;
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
 
-/* Botão alternar tema */
+/* ==========================================================================
+   Botão de tema
+   ========================================================================== */
 #theme-toggle {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    padding: 10px;
-    font-size: 20px;
-    background-color: transparent;
-    border: none;
+    top: 16px;
+    right: 16px;
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: var(--text);
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50%;
     cursor: pointer;
-    color: #333333;
-    transition: color 0.3s ease;
-}
-
-/* Botão alternar tema no modo escuro */
-body.dark-mode #theme-toggle {
-    color: #e4e4e4;
+    transition: background-color 0.2s ease, transform 0.2s ease, border-color 0.2s ease;
 }
 
 #theme-toggle:hover {
-    transform: scale(1.1);
+    transform: scale(1.06);
+    border-color: var(--accent);
 }
 
-/* Layout principal */
-.main-container {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
+#theme-toggle:focus-visible,
+#clear-button:focus-visible,
+.result-file:focus-visible,
+.footer a:focus-visible,
+.card input:focus-visible + .dropzone {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+}
+
+/* ==========================================================================
+   Estrutura da página
+   ========================================================================== */
+.page {
+    flex: 1;
     width: 100%;
-    max-width: 800px;
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 48px 20px 32px;
 }
 
-/* Logo */
+/* Cabeçalho */
+.hero {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
 #logo {
-    width: 150px;
-    height: auto;
-    margin-bottom: 20px;
+    width: 88px;
+    height: 88px;
+    margin-bottom: 12px;
+    filter: drop-shadow(0 6px 14px rgba(37, 99, 235, 0.25));
 }
 
-/* Título */
 h1 {
     margin: 0;
-    color: #0056b3;
-    text-align: center;
-    margin-bottom: 20px;
-    transition: color 0.3s ease;
+    font-size: clamp(28px, 5vw, 38px);
+    letter-spacing: -0.02em;
+    color: var(--text);
 }
 
-/* Título no modo escuro */
-body.dark-mode h1 {
-    color: #58a6ff;
+.subtitle {
+    margin: 8px auto 0;
+    max-width: 480px;
+    color: var(--muted);
+    font-size: 16px;
 }
 
-/* Botões */
-.file-button, #clear-button {
-    padding: 15px 20px;
-    font-size: 18px;
-    border: outset;
-    background-color: #6c757d;
-    color: #ffffff;
-    cursor: pointer;
-    outline: none;
-    transition: background-color 0.3s ease, color 0.3s ease;
-    text-align: center;
-    margin: 10px;
+/* ==========================================================================
+   Cartões
+   ========================================================================== */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
 }
 
-.file-button:hover, #clear-button:hover {
-    background-color: #495057;
-}
-
-.file-button:active, #clear-button:active {
-    background-color: #343a40;
-}
-
-/* Botão limpar */
-#clear-button {
-    background-color: #6e70fa;
-    border-radius: 5px;
-}
-
-#clear-button:hover {
-    background-color: #373afa;
-}
-
-/* Links para SQL */
-.sql-links-container {
+.card {
     display: flex;
-    justify-content: space-between;
-    width: 100%;
-    margin-top: 20px;
+    flex-direction: column;
+    gap: 16px;
+    padding: 20px;
+    background-color: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: var(--shadow);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
 }
 
-.sql-links {
-    flex: 1;
+.card-head {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.card-head h2 {
+    margin: 0;
+    font-size: 18px;
+    letter-spacing: 0.04em;
+}
+
+.card-head p {
+    margin: 2px 0 0;
+    font-size: 14px;
+    color: var(--muted);
+}
+
+.card-icon {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    display: grid;
+    place-items: center;
+    font-size: 18px;
+    color: var(--accent);
+    background-color: var(--accent-soft);
+    border-radius: 12px;
+}
+
+/* Área de arrastar e soltar */
+.dropzone {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 10px;
+    justify-content: center;
+    gap: 8px;
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--muted);
+    border: 2px dashed var(--border);
+    border-radius: 12px;
+    cursor: pointer;
+    transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
+}
+
+.dropzone > i {
+    font-size: 30px;
+    color: var(--accent);
+}
+
+.dropzone strong {
+    color: var(--accent);
+}
+
+.dropzone small {
+    font-size: 12px;
+}
+
+.dropzone:hover,
+.dropzone.is-dragover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
+    color: var(--text);
+}
+
+/* ==========================================================================
+   Resultados dentro do cartão
+   ========================================================================== */
+.results {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    max-height: 320px;
     overflow-y: auto;
-    max-height: 500px;
 }
 
-.sql-link {
-    display: block;
-    margin-top: 10px;
+.results:empty {
+    display: none;
+}
+
+.result-file {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    color: var(--text);
     text-decoration: none;
-    color: #0056b3;
-    font-weight: bold;
-    transition: color 0.3s ease;
-    word-wrap: break-word;
+    background-color: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: border-color 0.2s ease, background-color 0.2s ease;
 }
 
-.sql-link:hover {
-    color: #004085;
+.result-file:hover {
+    border-color: var(--accent);
+    background-color: var(--accent-soft);
 }
 
-/* Links no modo escuro */
-body.dark-mode .sql-link {
-    color: #58a6ff;
+.result-file > i {
+    flex: 0 0 auto;
+    color: var(--accent);
 }
 
-body.dark-mode .sql-link:hover {
-    color: #1e90ff;
+.result-name {
+    flex: 1;
+    min-width: 0;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.result-action {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
 }
 
 /* Mensagens de status */
 .processing,
 .error,
 .warning {
-    margin: 10px 0 0;
-    padding: 8px 12px;
-    border-radius: 4px;
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 10px;
     font-size: 14px;
     text-align: left;
-    word-wrap: break-word;
-    max-width: 100%;
+    overflow-wrap: anywhere;
 }
 
 .processing {
-    color: #0056b3;
-    background-color: #e7f1ff;
+    color: var(--processing-fg);
+    background-color: var(--processing-bg);
 }
 
 .error {
-    color: #842029;
-    background-color: #f8d7da;
+    color: var(--error-fg);
+    background-color: var(--error-bg);
 }
 
 .warning {
-    color: #664d03;
-    background-color: #fff3cd;
+    color: var(--warning-fg);
+    background-color: var(--warning-bg);
 }
 
-/* Mensagens no modo escuro */
-body.dark-mode .processing {
-    color: #a5d0ff;
-    background-color: #1d3557;
+/* ==========================================================================
+   Ação secundária
+   ========================================================================== */
+.actions {
+    display: flex;
+    justify-content: center;
+    margin-top: 24px;
 }
 
-body.dark-mode .error {
-    color: #f5c2c7;
-    background-color: #58151c;
-}
-
-body.dark-mode .warning {
-    color: #ffe69c;
-    background-color: #4d3b02;
-}
-
-/* Rodapé */
-.footer {
-    text-align: center;
-    padding: 10px;
+#clear-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 18px;
+    font: inherit;
     font-size: 14px;
-    color: #6a737d;
-    background-color: #f6f8fa;
-    border-top: 1px solid #e1e4e8;
-    width: 100%;
+    font-weight: 600;
+    color: var(--muted);
+    background-color: transparent;
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    cursor: pointer;
+    transition: color 0.2s ease, border-color 0.2s ease, background-color 0.2s ease;
+}
+
+#clear-button:hover {
+    color: var(--text);
+    border-color: var(--muted);
+    background-color: var(--surface);
+}
+
+/* ==========================================================================
+   Rodapé
+   ========================================================================== */
+.footer {
+    padding: 16px 20px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--muted);
+    background-color: var(--surface);
+    border-top: 1px solid var(--border);
     transition: background-color 0.3s ease, color 0.3s ease;
 }
 
-/* Rodapé no modo escuro */
-body.dark-mode .footer {
-    background-color: #161b22;
-    color: #c9d1d9;
-    border-top: 1px solid #30363d;
+.footer p {
+    margin: 0;
 }
 
-/* Links no rodapé */
 .footer a {
-    color: #0366d6;
+    color: var(--accent);
+    font-weight: 600;
     text-decoration: none;
-    font-weight: 500;
-    transition: color 0.3s ease;
 }
 
 .footer a:hover {
     text-decoration: underline;
 }
 
-/* Links do rodapé no modo escuro */
-body.dark-mode .footer a {
-    color: #58a6ff;
+/* ==========================================================================
+   Responsivo e acessibilidade
+   ========================================================================== */
+@media (max-width: 720px) {
+    .page {
+        padding-top: 72px;
+    }
+
+    .cards {
+        grid-template-columns: 1fr;
+    }
 }
 
-body.dark-mode .footer a:hover {
-    color: #1e90ff;
+@media (prefers-reduced-motion: reduce) {
+    * {
+        transition: none !important;
+    }
 }

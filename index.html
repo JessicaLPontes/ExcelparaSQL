@@ -4,7 +4,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Excel para SQL</title>
-    <link rel="icon" href="https://github.com/JessicaLPontes/Convert/blob/main/logo.png?raw=true" type="image/png">
+    <meta name="description" content="Converta planilhas Excel em comandos SQL INSERT ou UPDATE, direto no navegador.">
+    <link rel="icon" href="logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="styles.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css"> <!-- FontAwesome -->
 </head>
@@ -14,31 +15,68 @@
         <i class="fas fa-moon"></i>
     </button>
 
-    <!-- Container principal -->
-    <div class="main-container">
-        <!-- Logo e título -->
-        <img id="logo" src="https://github.com/JessicaLPontes/Convert/blob/main/logo.png?raw=true" alt="Logo">
-        <h1>Excel para SQL</h1>
+    <main class="page">
+        <!-- Cabeçalho -->
+        <header class="hero">
+            <img id="logo" src="logo.svg" alt="Logo Excel para SQL" width="88" height="88">
+            <h1>Excel para SQL</h1>
+            <p class="subtitle">Converta planilhas em comandos INSERT ou UPDATE, direto no navegador.</p>
+        </header>
 
-        <!-- Botões -->
-        <input id="insert-input" type="file" style="display:none;" onchange="handleInsertFiles(event)" multiple accept=".xlsx, .xls">
-        <button class="file-button" onclick="document.getElementById('insert-input').click()">Carregar para INSERT</button>
-        <input id="update-input" type="file" style="display:none;" onchange="handleUpdateFiles(event)" multiple accept=".xlsx, .xls">
-        <button class="file-button" onclick="document.getElementById('update-input').click()">Carregar para UPDATE</button>
-        <button id="clear-button" onclick="clearFiles()">Limpar Dados</button>
+        <!-- Cartões de ação -->
+        <section class="cards">
+            <article class="card" id="insert-card">
+                <div class="card-head">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-plus"></i></span>
+                    <div>
+                        <h2>INSERT</h2>
+                        <p>Gera um comando para cada linha da planilha.</p>
+                    </div>
+                </div>
 
-        <!-- Links para SQL -->
-        <div class="sql-links-container">
-            <div id="insert-sql-links" class="sql-links"></div>
-            <div id="update-sql-links" class="sql-links"></div>
+                <input id="insert-input" class="visually-hidden" type="file" multiple accept=".xlsx, .xls">
+                <label class="dropzone" id="insert-drop" for="insert-input">
+                    <i class="fas fa-file-excel" aria-hidden="true"></i>
+                    <span>Arraste planilhas aqui<br>ou <strong>clique para escolher</strong></span>
+                    <small>.xlsx, .xls</small>
+                </label>
+
+                <div id="insert-sql-links" class="results" aria-live="polite"></div>
+            </article>
+
+            <article class="card" id="update-card">
+                <div class="card-head">
+                    <span class="card-icon" aria-hidden="true"><i class="fas fa-pen"></i></span>
+                    <div>
+                        <h2>UPDATE</h2>
+                        <p>Atualiza registros usando a primeira coluna como chave.</p>
+                    </div>
+                </div>
+
+                <input id="update-input" class="visually-hidden" type="file" multiple accept=".xlsx, .xls">
+                <label class="dropzone" id="update-drop" for="update-input">
+                    <i class="fas fa-file-excel" aria-hidden="true"></i>
+                    <span>Arraste planilhas aqui<br>ou <strong>clique para escolher</strong></span>
+                    <small>.xlsx, .xls</small>
+                </label>
+
+                <div id="update-sql-links" class="results" aria-live="polite"></div>
+            </article>
+        </section>
+
+        <!-- Ação secundária -->
+        <div class="actions">
+            <button id="clear-button" type="button" onclick="clearFiles()">
+                <i class="fas fa-eraser" aria-hidden="true"></i> Limpar dados
+            </button>
         </div>
-    </div>
+    </main>
 
     <!-- Rodapé -->
     <footer class="footer">
-        <p>Desenvolvido por <a href="https://github.com/JessicaLPontes" target="_blank">Jessica Pontes</a></p>
+        <p>Desenvolvido por <a href="https://github.com/JessicaLPontes" target="_blank" rel="noopener">Jessica Pontes</a></p>
     </footer>
-    
+
     <!-- Cloud -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.4/xlsx.full.min.js"></script>
     <script src="script.js"></script>

@@ -60,34 +60,81 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 
 function handleInsertFiles(event) {
-    processFiles(event, 'INSERT');
+    processFiles(event.target.files, 'INSERT');
+    // Permite selecionar o mesmo arquivo de novo depois (o "change" só dispara
+    // quando o valor do input muda).
+    event.target.value = '';
 }
 
 function handleUpdateFiles(event) {
-    processFiles(event, 'UPDATE');
+    processFiles(event.target.files, 'UPDATE');
+    event.target.value = '';
 }
+
+// ---------------------------------------------------------------------------
+// Arrastar e soltar
+// ---------------------------------------------------------------------------
+
+function setupDropzone(zoneId, mode) {
+    const zone = document.getElementById(zoneId);
+    if (!zone) return;
+
+    ['dragenter', 'dragover'].forEach(type => {
+        zone.addEventListener(type, e => {
+            e.preventDefault();
+            zone.classList.add('is-dragover');
+        });
+    });
+
+    ['dragleave', 'dragend'].forEach(type => {
+        zone.addEventListener(type, () => zone.classList.remove('is-dragover'));
+    });
+
+    zone.addEventListener('drop', e => {
+        e.preventDefault();
+        zone.classList.remove('is-dragover');
+        processFiles(e.dataTransfer.files, mode);
+    });
+}
+
+// Evita que soltar um arquivo fora das áreas faça o navegador abrir o arquivo
+['dragover', 'drop'].forEach(type => {
+    window.addEventListener(type, e => e.preventDefault());
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+    setupDropzone('insert-drop', 'INSERT');
+    setupDropzone('update-drop', 'UPDATE');
+});
 
 // ---------------------------------------------------------------------------
 // Leitura dos arquivos
 // ---------------------------------------------------------------------------
 
-function processFiles(event, mode) {
-    const input = event.target;
-    const files = Array.from(input.files || []);
+function processFiles(fileList, mode) {
+    const allFiles = Array.from(fileList || []);
 
-    if (files.length === 0) {
+    if (allFiles.length === 0) {
         alert('Por favor, selecione pelo menos um arquivo.');
         return;
     }
 
-    // Permite selecionar o mesmo arquivo de novo depois (o "change" só dispara
-    // quando o valor do input muda).
-    input.value = '';
+    const files = allFiles.filter(f => /\.xlsx?$/i.test(f.name));
+    const ignored = allFiles.filter(f => !/\.xlsx?$/i.test(f.name));
 
     const container = document.getElementById(
         mode === 'INSERT' ? 'insert-sql-links' : 'update-sql-links'
     );
     container.innerHTML = '';
+
+    ignored.forEach(f => {
+        appendMessage(container, 'warning',
+            `"${f.name}" ignorado: só são aceitos arquivos .xlsx e .xls.`);
+    });
+
+    if (files.length === 0) {
+        return;
+    }
 
     const processingMsg = document.createElement('p');
     processingMsg.textContent = `Processando arquivos para ${mode}...`;
@@ -159,12 +206,7 @@ function processWorkbook(workbook, file, prefixWithFileName, mode, container) {
                     ? `${fileBase}_${tableName}_${mode}.sql`
                     : `${tableName}_${mode}.sql`;
 
-                const link = document.createElement('a');
-                link.href = url;
-                link.download = fileName;
-                link.textContent = `Download ${fileName}`;
-                link.classList.add('sql-link');
-                container.appendChild(link);
+                container.appendChild(createResultRow(url, fileName));
             }
 
             if (result.skipped.length > 0) {
@@ -183,6 +225,30 @@ function processWorkbook(workbook, file, prefixWithFileName, mode, container) {
             appendMessage(container, 'error', `${label}: ${error.message}`);
         }
     });
+}
+
+// Linha de resultado: ícone + nome do .sql + "Baixar"
+function createResultRow(url, fileName) {
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = fileName;
+    link.classList.add('result-file');
+    link.setAttribute('aria-label', `Baixar ${fileName}`);
+
+    const icon = document.createElement('i');
+    icon.className = 'fas fa-file-code';
+    icon.setAttribute('aria-hidden', 'true');
+
+    const name = document.createElement('span');
+    name.className = 'result-name';
+    name.textContent = fileName;
+
+    const action = document.createElement('span');
+    action.className = 'result-action';
+    action.innerHTML = '<i class="fas fa-download" aria-hidden="true"></i> Baixar';
+
+    link.append(icon, name, action);
+    return link;
 }
 
 function appendMessage(container, cssClass, text) {
